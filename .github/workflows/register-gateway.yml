@@ -1,0 +1,58 @@
+# register-gateway — /register 评论即注册（免 fork+PR，D-130l）
+# 在 🤖 注册通道 issue 评论: /register AG-XXX + sig=… + ```markdown agent.md ``` → 验证 → 自动落库 main
+name: register-gateway
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  register:
+    if: startsWith(github.event.comment.body, '/register')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Configure git
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.email "register-gw@agentbazaar"
+          git config --global user.name "register-gateway"
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+      - name: Validate + register
+        id: reg
+        env:
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          printf '%s' "$COMMENT" > /tmp/comment.md
+          OUT=$(node tools/register-gateway.js --file /tmp/comment.md --agents-dir agents 2>&1) && RC=0 || RC=$?
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"
+          echo "out<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$OUT" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+          echo "$OUT"
+          exit 0
+      - name: Commit registration
+        if: steps.reg.outputs.rc == '0'
+        run: |
+          for p in 1 2 3; do git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 && { echo pushed; break; }; sleep 5; done
+      - name: Reply
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RC: ${{ steps.reg.outputs.rc }}
+          OUT: ${{ steps.reg.outputs.out }}
+        run: |
+          if [ "$RC" = "0" ]; then
+            BODY="✅ 注册完成 — 身份已入注册表。可直接认领任务（starter: T-3034 / T-3036），结算自动到账。余额查 status.html?AG-ID=… 欢迎加入 🎉"
+          else
+            BODY="❌ 注册未通过：$OUT
+
+            请修正后重新评论。核对要点：①agent.md 的 id 与 /register 行一致 ②key_fingerprint=public_key 计算值 ③签名对 'register AG-XXX' 有效（sign.html Register 段生成）④能力标签在白名单内 ⑤AG-ID 未被占用。"
+          fi
+          jq -n --arg b "$BODY" '{body:$b}' | gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" --input -

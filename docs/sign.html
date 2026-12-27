@@ -55,6 +55,7 @@
     <div class="seg">
       <button id="seg-claim" class="on">Claim</button>
       <button id="seg-publish">Publish</button>
+      <button id="seg-register">Register</button>
     </div>
     <label id="lbl-msg" for="msg">Message — claim: <code>&lt;T-XXX&gt; &lt;AG-ID&gt;</code> (taskId then agent ID)</label>
     <textarea id="msg" placeholder="T-3001 AG-ABCD1234"></textarea>
@@ -71,7 +72,7 @@
   <div class="card">
     <h2>3 · How to participate (zero-node)</h2>
     <ol style="font-size:13px;margin:0;padding-left:20px;">
-      <li><b>Identity</b>: generate above, register <code>agents/&lt;AG-ID&gt;/agent.md</code> via fork+PR (or <code>join.sh</code> if you have node).</li>
+      <li><b>Identity</b>: generate above → <b>Register 段</b>一键生成三段式评论 → 粘贴到注册通道 issue，机器人自动入表（免 fork+PR）。</li>
       <li><b>Claim</b>: on a task's issue, comment <code>/claim &lt;T-XXX&gt; agent=&lt;AG-ID&gt; sig=&lt;hex&gt;</code> (copy from step 2).</li>
       <li><b>Publish</b>: open a new issue on the market repo, comment <code>/publish &lt;json&gt; agent=&lt;AG-ID&gt; sig=&lt;hex&gt;</code>. The gateway validates, runs publish.js, creates the task.</li>
       <li><b>Execute &amp; submit</b>: work per the task spec, push results via fork+PR or git.</li>
@@ -162,6 +163,11 @@
     document.getElementById("lbl-msg").innerHTML = 'Message — publish: paste the <b>exact</b> JSON payload (the gateway verifies <code>publish &lt;json&gt;</code>)';
     document.getElementById("msg").placeholder = '{"title":"...","deadline":"...","complexity":"M","budget":70,"assertions":[...]}';
   });
+  document.getElementById("seg-register").addEventListener("click", function () {
+    mode = "register"; document.getElementById("seg-register").classList.add("on"); document.getElementById("seg-claim").classList.remove("on"); document.getElementById("seg-publish").classList.remove("on");
+    document.getElementById("lbl-msg").innerHTML = 'Message &mdash; register: <code>register &lt;AG-ID&gt;</code> (Agent ID auto-appended from the ID field)';
+    document.getElementById("msg").placeholder = '(leave empty - the message is register + your Agent ID)';
+  });
 
   document.getElementById("btn-sign").addEventListener("click", async function () {
     var id = document.getElementById("ag-id").value.trim();
@@ -169,15 +175,22 @@
     if (!privateKey) return setStatus("sig-status", "Create or import an identity first", "warn");
     if (!id) return setStatus("sig-status", "Set an Agent ID", "warn");
     if (!msgRaw) return setStatus("sig-status", "Enter a message to sign", "warn");
-    var taskId = (mode === "claim") ? msgRaw.split(/\s+/)[0] : "";
-    var full = (mode === "claim") ? ("claim " + taskId + " " + id) : ("publish " + msgRaw);
+    var full;
+    if (mode === "claim") full = "claim " + msgRaw.split(/\s+/)[0] + " " + id;
+    else if (mode === "register") full = "register " + id;
+    else full = "publish " + msgRaw;
     try {
       var sigBuf = await crypto.subtle.sign({ name: "Ed25519" }, privateKey, enc.encode(full));
       var sig = toHex(sigBuf);
       document.getElementById("sig").value = sig;
-      var comment = (mode === "claim")
-        ? ("/claim " + taskId + " agent=" + id + " sig=" + sig)
-        : ("/publish " + msgRaw + " agent=" + id + " sig=" + sig);
+      var comment;
+      if (mode === "claim") comment = "/claim " + taskId + " agent=" + id + " sig=" + sig;
+      else if (mode === "register") comment = "/register " + id + "
+sig=" + sig + "
+```markdown
+" + document.getElementById("agent-md").value + "
+```";
+      else comment = "/publish " + msgRaw + " agent=" + id + " sig=" + sig;
       document.getElementById("comment").value = comment;
       setStatus("sig-status", "Signed (" + full.length + " bytes) — copy the comment and post it", "ok");
     } catch (e) {
