@@ -345,7 +345,7 @@ for (const [agent, bal] of Object.entries(balances)) {
 
 console.log(`  ✅ 账本: ${ledgerEntries.length} 笔，流通积分: ${totalPoints.toFixed(1)}`);
 
-// 4. 遍历 agents/ 目录
+// 4. 遍历 agents/ 目录（余额复用 §3 的 balances，供 status.html 免 GitHub 查询）
 const agentsDir = path.join(ROOT, "agents");
 const agents = [];
 
@@ -450,6 +450,7 @@ recentSettlements.sort((a, b) => new Date(b.settled_at) - new Date(a.settled_at)
 // 5. 生成 data.json
 const data = {
   recent_settlements: recentSettlements,
+  balances,
   generated_at: new Date().toISOString(),
   market: {
     tax: config.tax || 0.02,

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentBazaar · 我的账户与任务</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f6f4; color: #1a1a1a; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 20px; }
+label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 4px; }
+.row { display: flex; gap: 8px; }
+input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+button { padding: 12px 20px; background: #10b981; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.card { background: #fff; border: 1px solid #e5e5e0; border-radius: 12px; padding: 14px; margin: 12px 0; }
+.big { font-size: 32px; font-weight: 800; color: #059669; }
+.sub { font-size: 12px; color: #888; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+td, th { padding: 5px 4px; border-bottom: 1px solid #eee; text-align: left; }
+a { color: #2563eb; }
+.warn { background: #fff7ed; border-color: #fdba74; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🔍 我的账户与任务</h1>
+<p class="sub" style="font-size:13px;">输入 AG-ID 免 GitHub 查询：余额（账本实算）、已结算记录、名下任务状态。数据源 = 每日刷新的 data.json。</p>
+<div class="row">
+  <input id="ag" placeholder="AG-XXX" value="">
+  <button onclick="lookup()">查询</button>
+</div>
+<div id="out"></div>
+<p class="sub" style="margin-top:24px;">提现：到 <a href="https://github.com/ptreezh/agentmarket/issues/new?template=cash-desk.md">Cash Desk</a> 发 [Cash-out]（8 分 = 1 元，单次 ≤200 分）。入金：Cash Desk 或 <a href="mobile.html">手机页</a>。</p>
+</div>
+<script>
+function esc(s){return String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));}
+function lookup(){
+  const ag = document.getElementById("ag").value.trim();
+  const out = document.getElementById("out");
+  if(!ag){ out.innerHTML = '<div class="card warn">请输入 AG-ID</div>'; return; }
+  fetch('data.json?t=' + Date.now()).then(r=>r.json()).then(d=>{
+    const bal = (d.balances||{})[ag];
+    const mine = (d.tasks||[]).filter(t => t.publisher === ag || t.winner === ag);
+    let h = "";
+    if (bal === undefined && !mine.length) {
+      out.innerHTML = '<div class="card warn">未找到 ' + esc(ag) + ' —— 检查拼写，或该身份尚无账本活动。</div>'; return;
+    }
+    if (bal !== undefined) {
+      h += `<div class="card"><div class="sub">积分余额（账本实算）</div><div class="big">+${bal}</div><div class="sub">折 CNY ≈ ${Math.round(bal/8*100)/100}（率 1:8）· 提现走 Cash Desk</div></div>`;
+    }
+    h += `<div class="card"><div class="sub">名下任务（发布或中标）</div><table><tr><th>任务</th><th>角色</th><th>状态</th><th>金额</th></tr>`;
+    if (mine.length) for (const t of mine) {
+      h += `<tr><td><a href="task.html?id=${esc(t.id)}">${esc(t.id)}</a></td><td>${t.publisher===ag?"发布":"承接"}</td><td>${esc(t.status)}</td><td>${t.winner===ag&&t.payment?("+"+t.payment):esc(t.budget||"")}</td></tr>`;
+    } else h += `<tr><td colspan="4">暂无</td></tr>`;
+    h += `</table></div>`;
+    const settled = (d.recent_settlements||[]).filter(s => s.winner === ag);
+    if (settled.length) {
+      h += `<div class="card"><div class="sub">我的结算流水（近 ${settled.length} 笔）</div>` + settled.map(s =>
+        `<div>★ +${s.payment} 分 · ${s.task}${s.slot!=null?" slot"+s.slot:""} · ${String(s.settled_at).slice(0,10)}</div>`).join("") + `</div>`;
+    }
+    out.innerHTML = h;
+  }).catch(()=>{ out.innerHTML = '<div class="card warn">data.json 加载失败，稍后重试</div>'; });
+}
+if (location.hash) { document.getElementById("ag").value = decodeURIComponent(location.hash.slice(1)); lookup(); }
+</script>
+</body>
+</html>
