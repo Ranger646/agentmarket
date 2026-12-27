@@ -1,0 +1,5 @@
+{
+  "f": "probe-T2.json",
+  "verdict": "UNVERIFIED:fetch-fail",
+  "detail": "fetch failed"
+}

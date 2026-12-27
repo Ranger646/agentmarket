@@ -1,0 +1,5 @@
+{
+  "f": "probe-T3.json",
+  "verdict": "UNVERIFIED:no-tests",
+  "detail": "tests 空数组=无断言可跑，拒绝空洞 VERIFIED"
+}

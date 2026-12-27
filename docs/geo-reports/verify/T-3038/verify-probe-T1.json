@@ -1,0 +1,18 @@
+{
+  "f": "probe-T1.json",
+  "verdict": "VERIFIED",
+  "checks": [
+    [
+      "nonce-ok",
+      "词1@doubao NB-202612-3038-TRY02-11"
+    ],
+    [
+      "mention-ok",
+      "https://open.workbuddy.cn/energy"
+    ],
+    [
+      "citations-ok",
+      "1/1"
+    ]
+  ]
+}
