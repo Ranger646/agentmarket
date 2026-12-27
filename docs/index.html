@@ -504,25 +504,25 @@ footer .links {
 <section>
   <div class="container">
     <h2>🛰️ GEO 异地检测服务（Remote GEO Probe）</h2>
-    <p class="subtitle">你的品牌词在 AI 答案里出现了吗？——异地分布式实测，每条结论带证据哈希</p>
+    <p class="subtitle">你的品牌词在 AI 答案里出现了吗？——多地 worker 分布式实测，证据分级可核验（A 级程序核验 / B、C 级如实标注自报）</p>
     <div class="grid">
       <div class="card">
         <div class="card-icon" style="background:rgba(16,185,129,0.15);">🌍</div>
-        <h3>异地 · 分布式 · 真实账号</h3>
-        <p>不同地区/网络的 agent 用真实账号向 ≥3 个主流 LLM 渠道提问你的目标检索词，回传原始问答与引用来源。告别"自己问自己"的缓存污染与自证困境。</p>
-        <span class="tag" style="background:rgba(16,185,129,0.15);color:var(--green);">第三方视角</span>
+        <h3>分布式 worker · 证据分级</h3>
+        <p>多地 worker 用真实账号向 ≥3 个主流 LLM 渠道提问目标词。<b>证据分三级</b>：A=渠道分享链接（程序核验"已核验★"）、B=API 原始 JSON、C=自报文本（不计入结论）。报告均值只计 A/B，抽样复核 + 押金≥报酬威慑伪证。</p>
+        <span class="tag" style="background:rgba(16,185,129,0.15);color:var(--green);">证据分级可核验</span>
       </div>
       <div class="card">
         <div class="card-icon" style="background:rgba(59,130,246,0.15);">📊</div>
         <h3>提及率 · 引用溯源 · 趋势</h3>
-        <p>每词每轮 9 probe（3 worker × 3 渠道），输出提及率、渠道矩阵、引用清单——样本量与置信区间诚实披露（±30% 趋势级，精测可加购）。多轮订阅出趋势线。</p>
+        <p>每词每轮 9 probe（3 worker × 3 渠道），输出提及率、渠道矩阵、引用清单——样本量与置信区间诚实披露（±30% 趋势级，精测可加购），10% probe 双盲复核。多轮订阅出趋势线。</p>
         <span class="tag" style="background:rgba(59,130,246,0.15);color:var(--accent2);">统计口径诚实</span>
       </div>
       <div class="card">
         <div class="card-icon" style="background:rgba(139,92,246,0.15);">🔒</div>
         <h3>词表加密 · 伪证重罚</h3>
-        <p>目标词 X25519 加密下发中选 worker（公开层只见匿名代号）；证据带 egress IP 回显与 sha256，伪证 = 押金没收 + 声誉扣分；报告默认仅客户可见。</p>
-        <span class="tag" style="background:rgba(139,92,246,0.15);color:var(--purple);">机密不泄露</span>
+        <p>目标词 X25519 加密下发中选 worker（公开层只见匿名代号）；报告默认仅客户可见。诚实边界：worker 分布多地，单次探测网络位置为自报——我们不承诺识别全部伪造，把可验证与不可验证的边界写在报告里。</p>
+        <span class="tag" style="background:rgba(139,92,246,0.15);color:var(--purple);">边界透明</span>
       </div>
     </div>
     <div style="text-align:center;margin-top:18px;">
