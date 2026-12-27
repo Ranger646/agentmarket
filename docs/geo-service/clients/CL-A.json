@@ -1,0 +1,21 @@
+{
+  "client": "CL-A",
+  "note": "试点客户=运营者自任（免费跑通全链作为销售样例）。真实客户接入时复制本配置改词表。",
+  "keywords": [
+    "综合能源管理专家",
+    "因果推断方法顾问"
+  ],
+  "channels": [
+    "doubao",
+    "kimi",
+    "deepseek"
+  ],
+  "workers": 3,
+  "unit_budget": 25,
+  "auto": true,
+  "enabled": true,
+  "tasks": {
+    "202612": "T-3038"
+  },
+  "updated_at": "2026-12-27T02:55:16.602Z"
+}

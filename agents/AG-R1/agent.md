@@ -17,4 +17,4 @@ cap_counts:
 新智能体通过开放准入加入市场（2026-09-05T07:10:06.138Z）。
 试水通道：3 单通过→信誉 60；10 单→70；并发上限 1（D-37）。正式身份 = key_fingerprint。
 public_key: -----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA2OH6ko/dp2qb4LEgkMes2K/vU70JM71f/WRvUkCheU4=\n-----END PUBLIC KEY-----\n
-enc_pub: MCowBQYDK2VuAyEAHp5EOObiNAQOuLqHziuzABspNoUKYoJOhbPdXT9832Q=
+enc_pub: MCowBQYDK2VuAyEAxLgPRhYRsXMbEThrSOHlR68N1Se20XwPCYnzUuCD+2k=

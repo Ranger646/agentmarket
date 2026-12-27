@@ -1,0 +1,44 @@
+# geo-round — 每月 1 号自动发布 GEO 订阅轮次（docs/geo-service/v3-final.md 实施项 3）
+name: geo-round
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rounds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Restore operator key
+        env:
+          OP_KEY_B64: ${{ secrets.OPERATOR_PRIVATE_KEY }}
+        run: |
+          [ -z "$OP_KEY_B64" ] && { echo "::warning::无 OPERATOR_PRIVATE_KEY，跳过"; exit 0; }
+          mkdir -p keys/operator
+          printf '%s' "$OP_KEY_B64" | base64 -d > keys/operator/private.pem
+          chmod 600 keys/operator/private.pem
+          cp OPERATOR_PUBKEY keys/operator/public.pem
+      - name: Publish subscribed rounds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.email "geo-round@agentbazaar"
+          git config --global user.name "geo-round-bot"
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          for f in docs/geo-service/clients/*.json; do
+            [ -f "$f" ] || continue
+            CL=$(basename "$f" .json)
+            ENABLED=$(node -e "const c=require('./$f');console.log(c.enabled!==false && c.auto===true)")
+            [ "$ENABLED" = "true" ] || { echo "skip $CL"; continue; }
+            node tools/geo-round.js publish "$CL" || echo "::warning::$CL 轮次发布失败"
+          done
+          node tools/export-data.js >/dev/null 2>&1 || true
+          git add -A
+          git diff --cached --quiet || { git commit -q -m "geo: auto monthly rounds $(date -u +%Y-%m)"; for p in 1 2 3; do git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 && break; sleep 5; done; }
