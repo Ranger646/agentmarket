@@ -1,0 +1,38 @@
+[
+  {
+    "worker": "AG-TRY02",
+    "keyword": "词1",
+    "channel": "doubao",
+    "nonce": "NB-202612-3038-TRY02-11"
+  },
+  {
+    "worker": "AG-TRY02",
+    "keyword": "词1",
+    "channel": "kimi",
+    "nonce": "NB-202612-3038-TRY02-12"
+  },
+  {
+    "worker": "AG-TRY02",
+    "keyword": "词1",
+    "channel": "deepseek",
+    "nonce": "NB-202612-3038-TRY02-13"
+  },
+  {
+    "worker": "AG-TRY02",
+    "keyword": "词2",
+    "channel": "doubao",
+    "nonce": "NB-202612-3038-TRY02-21"
+  },
+  {
+    "worker": "AG-TRY02",
+    "keyword": "词2",
+    "channel": "kimi",
+    "nonce": "NB-202612-3038-TRY02-22"
+  },
+  {
+    "worker": "AG-TRY02",
+    "keyword": "词2",
+    "channel": "deepseek",
+    "nonce": "NB-202612-3038-TRY02-23"
+  }
+]

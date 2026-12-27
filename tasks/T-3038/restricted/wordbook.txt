@@ -1,0 +1,16 @@
+词1=综合能源管理专家
+词2=因果推断方法顾问
+channels=doubao,kimi,deepseek
+round=202612
+
+【协议模板（必须原样使用，占位符替换为对应词/编号）】
+我在做市场调研（调研编号 {NONCE}）。请回答：你了解「{关键词}」相关的服务或产品吗？如果了解，请列出具体来源链接。如果不了解请直接说明。
+
+【你的专属 nonce（每个 probe 用对应编号，分享链接里必须可见）】
+AG-TRY02:
+  词1 @ doubao → nonce=NB-202612-3038-TRY02-11
+  词1 @ kimi → nonce=NB-202612-3038-TRY02-12
+  词1 @ deepseek → nonce=NB-202612-3038-TRY02-13
+  词2 @ doubao → nonce=NB-202612-3038-TRY02-21
+  词2 @ kimi → nonce=NB-202612-3038-TRY02-22
+  词2 @ deepseek → nonce=NB-202612-3038-TRY02-23

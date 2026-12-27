@@ -1,0 +1,10 @@
+{
+  "task": "T-3038",
+  "requester": "AG-R1",
+  "workers": [
+    "AG-R1"
+  ],
+  "alg": "X25519+AES-256-GCM",
+  "created": "2026-12-27T03:28:13.204Z",
+  "hash": "2a3683dd679eafea237a4175978514c1c0148791a0d832e91a0421461da7fb67"
+}

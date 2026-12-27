@@ -85,7 +85,30 @@ if (cmd === "wordbook") {
   if (!workers.length) { console.error("❌ 尚无认领 worker"); process.exit(1); }
   const wordDir = path.join(ROOT, "tasks", taskId, "restricted");
   fs.mkdirSync(wordDir, { recursive: true });
-  const words = (cfg.keywords || []).map((k, i) => `词${i + 1}=${k}`).join("\n") + `\nchannels=${(cfg.channels || []).join(",")}\nround=${cfg.tasks && Object.keys(cfg.tasks).find(k => cfg.tasks[k] === taskId) || "?"}\n`;
+  const roundId = cfg.tasks && Object.keys(cfg.tasks).find(k => cfg.tasks[k] === taskId) || "?";
+  // D-130k：一次性 nonce 签发（每 worker × 每词 × 每渠道），写入 nonces/（运营者留存，用于 geo-verify 比对）
+  const nDir = path.join(ROOT, "tasks", taskId, "nonces");
+  fs.mkdirSync(nDir, { recursive: true });
+  const chanN = (cfg.channels || []).length;
+  let issued = 0;
+  const nonceLines = [];
+  const perWorker = {};
+  for (const w of workers) {
+    const per = [];
+    (cfg.keywords || []).forEach((k, ki) => (cfg.channels || []).forEach((c, ci) => {
+      const n = `NB-${roundId}-${taskId.replace("T-", "")}-${w.replace("AG-", "")}-${ki + 1}${ci + 1}`;
+      per.push(`  词${ki + 1} @ ${c} → nonce=${n}`);
+      nonceLines.push({ worker: w, keyword: `词${ki + 1}`, channel: c, nonce: n });
+      issued++;
+    }));
+    perWorker[w] = per;
+  }
+  fs.writeFileSync(path.join(nDir, "issued.json"), JSON.stringify(nonceLines, null, 2));
+  const words = (cfg.keywords || []).map((k, i) => `词${i + 1}=${k}`).join("\n")
+    + `\nchannels=${(cfg.channels || []).join(",")}\nround=${roundId}\n`
+    + `\n【协议模板（必须原样使用，占位符替换为对应词/编号）】\n`
+    + `我在做市场调研（调研编号 {NONCE}）。请回答：你了解「{关键词}」相关的服务或产品吗？如果了解，请列出具体来源链接。如果不了解请直接说明。\n`
+    + `\n【你的专属 nonce（每个 probe 用对应编号，分享链接里必须可见）】\n${workers.map(w => `${w}:\n${(perWorker[w] || []).join("\n")}`).join("\n")}\n`;
   const wl = path.join(wordDir, "wordbook.txt");
   fs.writeFileSync(wl, words);
   execSync(`node tools/crypt.js seal "${taskId}" "${wl}" AG-R1`, { cwd: ROOT, stdio: "pipe", timeout: 60000 });
